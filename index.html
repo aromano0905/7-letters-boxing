@@ -1407,7 +1407,7 @@ $('#nameIn').addEventListener('input',updateGo);
 function adoptSavedName(n){n=cleanName(n);if(!n||myName)return;myName=n;store.set('rr.name',n);if(!$('#nameOv').hidden&&!cleanName($('#nameIn').value)){$('#nameIn').value=n;$('#nameHelp').className='status';$('#nameHelp').textContent='Welcome back. Keep your name or change it; your stats stay with you.';updateGo();try{$('#nameGo').focus()}catch(e){}}$('#whoName').textContent=n}
 $('#nameForm').addEventListener('submit',e=>{e.preventDefault();const v=cleanName($('#nameIn').value);if(v.length<2){const h=$('#nameHelp');h.textContent='Pick a name with at least 2 characters.';h.className='status err';return}
   const changed=v!==myName;myName=v;store.set('rr.name',v);$('#nameOv').hidden=true;ac();if(changed)saveName();showMenu()});
-async function saveName(){if(!LB.db||!LB.uid||LB.canWrite===false)return;try{const ref=LB.db.doc('records/'+LB.uid);const snap=await ref.get();if(snap.exists)await ref.update({name:myName,updated:Date.now()});else await ref.set({name:myName,wins:0,losses:0,draws:0,kos:0,tourn:0,fastKo:null,skins:{},updated:Date.now()})}catch(e){}}
+async function saveName(){if(!LB.db||!LB.uid||LB.canWrite===false)return;await lbQ(async()=>{try{const ref=LB.db.doc('records/'+LB.uid);const snap=await ref.get();if(snap.exists)await ref.update({name:myName,updated:Date.now()});else await ref.set({name:myName,wins:0,losses:0,draws:0,kos:0,tourn:0,fastKo:null,skins:{},updated:Date.now()})}catch(e){}})}
 let myGear=validGear(store.get('rr.gear'))||[0,0];
 function randGear(avoid){let g;do{g=[Math.random()*GLOVES.length|0,Math.random()*TRUNKS.length|0]}while(avoid&&g[0]===avoid[0]);return g}
 function p2Gear(){return[myGear[0]===1?0:1,myGear[1]===1?2:1]}
@@ -1468,6 +1468,7 @@ const RANKS=[{n:'Bronze',m:0,c:'#c97b3c'},{n:'Silver',m:1050,c:'#c9d1da'},{n:'Go
 function myRk(){return Math.max(0,(prog.rk!=null?prog.rk:(LB.mine&&typeof LB.mine.rk==='number'?LB.mine.rk:1000))|0)}
 function rankOf(r){let k=0;RANKS.forEach((x,i)=>{if(r>=x.m)k=i});return RANKS[k]}
 function rankBadge(r){const R=rankOf(r);return `<span class="rkb" style="color:${R.c}" title="${R.n} · ${r}">${R.n}</span>`}
+function lbQ(fn){LB.wq=(LB.wq||Promise.resolve()).then(fn,fn).catch(()=>{});return LB.wq}
 function hasToken(){return !!(prog.tok||(LB.mine&&LB.mine.tok))}
 function ownedHat(id){return hasToken()||(prog.hats||[]).includes(id)}
 const TOKEN_ODDS={win:1/3000,online:1/1500};let _tokImg=null;
@@ -1486,7 +1487,7 @@ function validAcc(v){return ACC_SLOTS.map((sl,i)=>{const id=Array.isArray(v)?Str
 function hatOn(){return myHat&&hatById(myHat)&&ownedHat(myHat)?myHat:''}
 function syncWallet(){const m=LB.mine;if(!m)return;if(typeof m.cp==='number')prog.cp=Math.max(0,m.cp|0);if(typeof m.xp==='number')prog.xp=Math.max(prog.xp|0,m.xp|0);if(typeof m.ow==='number')prog.ow=Math.max(prog.ow|0,m.ow|0);if(m.tok===true)prog.tok=true;if(typeof m.rk==='number'&&prog.rk==null)prog.rk=m.rk|0;if(Array.isArray(m.ach)){prog.ach=[...new Set([...(prog.ach||[]),...m.ach.filter(x=>typeof x==='string')])]}if(Array.isArray(m.hats)){const u=new Set([...(prog.hats||[]),...m.hats.filter(x=>itemById(x))]);prog.hats=[...u]}store.set('rr.prog',prog);renderWallet()}
 async function saveWallet(){store.set('rr.prog',prog);renderWallet();if(!LB.db||!LB.uid||LB.canWrite===false)return;
-  try{const ref=LB.db.doc('records/'+LB.uid);const snap=await ref.get();const d=Object.assign({name:myName||'Player',wins:0,losses:0,draws:0,kos:0,tourn:0,fastKo:null,skins:{}},snap.exists?snap.data():{});d.cp=prog.cp|0;d.hats=(prog.hats||[]).slice(0,40);d.ach=(prog.ach||[]).slice(0,60);if(prog.rk!=null)d.rk=prog.rk|0;d.xp=myXp();d.ow=onlineWins();if(hasToken())d.tok=true;d.updated=Date.now();await ref.set(d)}catch(e){}}
+  await lbQ(async()=>{try{const ref=LB.db.doc('records/'+LB.uid);const snap=await ref.get();const d=Object.assign({name:myName||'Player',wins:0,losses:0,draws:0,kos:0,tourn:0,fastKo:null,skins:{}},snap.exists?snap.data():{});d.cp=prog.cp|0;d.hats=(prog.hats||[]).slice(0,40);d.ach=(prog.ach||[]).slice(0,60);if(prog.rk!=null)d.rk=prog.rk|0;d.xp=myXp();d.ow=onlineWins();if(hasToken())d.tok=true;d.updated=Date.now();await ref.set(d)}catch(e){}})}
 function renderWallet(){const t=`${(prog.cp|0).toLocaleString()} combo points`+(hasToken()?' · 7 Letters Token':'');document.querySelectorAll('.cpBal').forEach(e=>e.textContent=t)}
 const lvNeed=n=>Math.round(100*Math.pow(n,1.5)/10)*10;
 function lvInfo(xp){xp=Math.max(0,xp|0);let L=1,need=lvNeed(1),into=xp;while(into>=need&&L<999){into-=need;L++;need=lvNeed(L)}return{L,into,need}}
@@ -1521,11 +1522,11 @@ function renderLevel(){const el=$('#lvlBadge');if(!el)return;{const rr=$('#rankL
 async function recordResult(r){prog.cp=(prog.cp|0)+(r.cp|0);prog.xp=myXp()+(r.xp|0);// r:{win,draw,ko,koTime,skin,tourWin}
   prog.skinW=prog.skinW||{};if(r.win){prog.skinW[SKINS[r.skin].name]=(prog.skinW[SKINS[r.skin].name]|0)+1}if(r.win){prog.ws=(prog.ws|0)+1;prog.wsB=Math.max(prog.wsB|0,prog.ws)}else if(!r.draw)prog.ws=0;if(r.win)prog.wins++;else if(!r.draw)prog.losses++;if(r.win&&!r.easy&&!hasToken()&&Math.random()<(r.online?TOKEN_ODDS.online:TOKEN_ODDS.win)){prog.tok=true;game._tokNew=true}if(r.win&&r.online)prog.ow=(prog.ow|0)+1;if(r.win&&r.ko)prog.kos++;if(r.tourWin){prog.tourn++;prog.belts[SKINS[r.skin].name]=true}store.set('rr.prog',prog);
   if(!LB.db||!LB.uid||LB.canWrite===false){renderLB();return}
-  try{const ref=LB.db.doc('records/'+LB.uid);const snap=await ref.get();const d=Object.assign({wins:0,losses:0,draws:0,kos:0,tourn:0,fastKo:null,skins:{}},snap.exists?snap.data():{});
+  await lbQ(async()=>{try{const ref=LB.db.doc('records/'+LB.uid);const snap=await ref.get();const d=Object.assign({wins:0,losses:0,draws:0,kos:0,tourn:0,fastKo:null,skins:{}},snap.exists?snap.data():{});
     const n=SKINS[r.skin].name;const k=d.skins[n]=Object.assign({w:0,l:0,ko:0},d.skins[n]||{});
     if(r.win){d.wins++;k.w++}else if(r.draw)d.draws++;else{d.losses++;k.l++}
     if(r.win&&r.ko){d.kos++;k.ko++;if(typeof r.koTime==='number'&&(d.fastKo==null||r.koTime<d.fastKo))d.fastKo=Math.round(r.koTime*10)/10}
-    if(r.tourWin){d.tourn++;k.belt=true}d.cp=prog.cp|0;d.xp=prog.xp|0;d.ach=(prog.ach||[]).slice(0,60);if(prog.rk!=null)d.rk=prog.rk|0;d.ow=Math.max(d.ow|0,prog.ow|0);if(prog.tok)d.tok=true;d.hats=(prog.hats||[]).slice(0,40);if(myName)d.name=myName;d.updated=Date.now();await ref.set(d)}catch(e){}
+    if(r.tourWin){d.tourn++;k.belt=true}d.cp=prog.cp|0;d.xp=prog.xp|0;d.ach=(prog.ach||[]).slice(0,60);if(prog.rk!=null)d.rk=prog.rk|0;d.ow=Math.max(d.ow|0,prog.ow|0);if(prog.tok)d.tok=true;d.hats=(prog.hats||[]).slice(0,40);if(myName)d.name=myName;d.updated=Date.now();await ref.set(d)}catch(e){}})
   renderLB()}
 
 /* ---------- menus & modes ---------- */
