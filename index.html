@@ -625,7 +625,7 @@ const SKINS=[
   {name:'Lmoney',rarity:'Epic',img:HEADS.LMONEY,ar:1.19,w:.32,tone:0xe8b496,spd:1,hp:101,pow:102,pw:{k:'basketball',every:15,name:'Basketball',dmg:6}},
   {name:'Besian',rarity:'Legendary',img:HEADS.BESIAN,ar:1.25,w:.31,tone:0xd9a382,spd:1.09,hp:93,pow:87,pw:{k:'stock',every:20,name:'Stock market',dmg:8}},
   {name:'Dom',rarity:'Rare',img:HEADS.DOM,ar:1.09,w:.36,tone:0xe0aa90,spd:1.05,hp:89,pow:105,pw:{k:'ankle',every:20,name:'Ankle biter',dmg:25}},
-  {name:'Moloney',rarity:'Rare',img:HEADS.MOLONEY,ar:1.3,w:.3,tone:0xe8b49a,spd:0.85,hp:118,pow:119,pw:{k:'headbutt',every:20,name:'Brain damage'}},
+  {name:'Moloney',rarity:'Rare',img:HEADS.MOLONEY,ar:1.3,w:.3,tone:0xe8b49a,spd:0.85,hp:124,pow:125,pw:{k:'headbutt',every:20,name:'Brain damage'}},
   {name:'Lapointe',rarity:'Epic',img:HEADS.LAPOINTE,ar:1.91,w:.25,hy:.34,hs:1.2,tone:0xeab8a0,spd:0.85,hp:127,pow:121,pw:{k:'flash',every:15,name:'Camera shutter'}},
   {name:'Brian',rarity:'Legendary',img:HEADS.BRIAN,ar:1.31,w:.3,tone:0xe6b49a,spd:0.86,hp:116,pow:120,pw:{k:'butt',every:15,name:'Butt punch'}},
   {name:'Mert',rarity:'Rare',img:HEADS.MERT,ar:1.39,w:.3,tone:0xeec0a8,spd:1.1,hp:104,pow:89,pw:{k:'belly',every:15,name:'Belly bump'}},
@@ -764,17 +764,18 @@ function makeBoxer(skinIdx,gear,style,hat){gear=validGear(gear)||[0,0];const glo
   const g={root:new THREE.Group(),skin:skinIdx,style:style||'default'};
   const add=(p,geo,mat,pos,scale)=>{const m=new THREE.Mesh(geo,mat);m.castShadow=true;if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);p.add(m);return m};
   g.hips=new THREE.Group();g.root.add(g.hips);
-  add(g.hips,new THREE.CylinderGeometry(.19,.21,.3,18),M.trunk,[0,-.05,0],[.8,1,1]);add(g.hips,new THREE.CylinderGeometry(.195,.195,.07,18),M.band,[0,.12,0],[.81,1,1]);
+  add(g.hips,new THREE.LatheGeometry([[.2,-.2],[.212,-.12],[.205,0],[.19,.1],[.185,.13]].map(([x,y])=>new THREE.Vector2(x,y)),22),M.trunk,[0,0,0],[.82,1,1]);add(g.hips,new THREE.CylinderGeometry(.195,.195,.07,18),M.band,[0,.12,0],[.81,1,1]);
   g.torso=new THREE.Group();g.root.add(g.torso);
-  add(g.torso,new THREE.CylinderGeometry(.24,.19,.52,20),M.tank,[0,.28,0],[.68,1,1]);
+  add(g.torso,new THREE.LatheGeometry([[.17,.02],[.168,.1],[.178,.2],[.212,.31],[.238,.41],[.244,.47],[.226,.52],[.16,.55],[.06,.56]].map(([x,y])=>new THREE.Vector2(x,y)),24),M.tank,[0,0,0],[.7,1,1]);
   add(g.torso,new THREE.SphereGeometry(.24,20,10,0,PI*2,0,PI/2),M.skin,[0,.52,0],[.66,.35,1]);
   add(g.torso,new THREE.CylinderGeometry(.06,.07,.14,12),M.skin,[0,.62,0]);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:headTex(s.img),transparent:true,alphaTest:.05}));const h=s.w*s.ar;sp.scale.set(s.w,h,1);sp.position.set(.02,s.bodyPic?.03+h/2:.66+h*.43,0);if(style==='gold')sp.material.color.set(0xffe4a6);else if(style==='chrome')sp.material.color.set(0xe6edf5);else if(style==='diamond')sp.material.color.set(0xdcf2ff);if(s.bodyPic){g.torso.children.forEach(o=>{if(o!==sp)o.visible=false})}sp.userData.base=sp.position.clone();g.torso.add(sp);g.head=sp;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:headTex(s.img),transparent:true,alphaTest:.05}));const h=s.w*s.ar;sp.scale.set(s.w,h,1);sp.position.set(.02,s.bodyPic?.03+h/2:.66+h*.43,0);if(style==='gold')sp.material.color.set(0xffe4a6);else if(style==='chrome')sp.material.color.set(0xe6edf5);else if(style==='diamond')sp.material.color.set(0xdcf2ff);if(s.bodyPic){g.torso.children.forEach(o=>{if(o!==sp)o.visible=false})}sp.userData.base=sp.position.clone();g.torso.add(sp);g.head=sp;if(!s.bodyPic){[-1,1].forEach(sd=>add(g.torso,new THREE.SphereGeometry(.078,14,10),M.skin,[0,.465,sd*.205],[1,.92,1]))}
   const limb=(rd,rp,mat)=>add(g.root,new THREE.CylinderGeometry(rd,rp,1,12),mat);
-  g.ua=[limb(.052,.06,M.skin),limb(.052,.06,M.skin)];g.fa=[limb(.045,.05,M.skin),limb(.045,.05,M.skin)];
+  g.ua=[limb(.05,.064,M.skin),limb(.05,.064,M.skin)];g.fa=[limb(.042,.052,M.skin),limb(.042,.052,M.skin)];
+  g.elb=[0,1].map(()=>add(g.root,new THREE.SphereGeometry(.052,12,8),M.skin));g.kne=[0,1].map(()=>add(g.root,new THREE.SphereGeometry(.062,12,8),M.skin));
   g.gl=[0,1].map(()=>{const gg=new THREE.Group();add(gg,new THREE.SphereGeometry(.105,16,12),M.glove,[0,0,0],[1.25,1,1.05]);add(gg,new THREE.SphereGeometry(.05,10,8),M.glove,[-.02,.05,.08]);add(gg,new THREE.CylinderGeometry(.065,.07,.1,12),M.cuff,[-.13,0,0],null).rotation.z=PI/2;g.root.add(gg);return gg});
   g.th=[limb(.075,.1,M.trunk),limb(.075,.1,M.trunk)];g.sh=[limb(.05,.068,M.skin),limb(.05,.068,M.skin)];
-  g.shoe=[0,1].map(()=>{const gg=new THREE.Group();add(gg,new THREE.BoxGeometry(.27,.1,.12),M.shoe,[.05,.02,0]);add(gg,new THREE.CylinderGeometry(.065,.07,.16,10),M.shoe,[-.02,.12,0]);add(gg,new THREE.BoxGeometry(.28,.025,.125),M.sole,[.05,-.035,0]);g.root.add(gg);return gg});
+  g.shoe=[0,1].map(()=>{const gg=new THREE.Group();add(gg,new THREE.SphereGeometry(1,16,10),M.shoe,[.05,.015,0],[.15,.062,.066]);add(gg,new THREE.CylinderGeometry(.064,.07,.17,12),M.shoe,[-.02,.11,0]);add(gg,new THREE.CylinderGeometry(1,1,1,16),M.sole,[.05,-.038,0],[.152,.016,.068]);g.root.add(gg);return gg});
   if(s.samurai)addSamuraiArmor(g);if(style==='diamond')addSparkles(g);scene.add(g.root);return g;
 }
 function makeClub(){const g=new THREE.Group();const sh=new THREE.Mesh(new THREE.CylinderGeometry(.008,.011,1,8),std(0xb9bcc2,.3,.9));sh.position.y=.5;g.add(sh);
@@ -959,11 +960,11 @@ const armPole=new THREE.Vector3(-.3,-1,0),legPole=new THREE.Vector3(1,0,0);
 const tmpA=new THREE.Vector3(),tmpB=new THREE.Vector3(),tmpC=new THREE.Vector3();
 function poseBoxer(g,b,time,winner){
   const face=b.side<0?0:PI;if(game.mode==='guest'){const dtx=Math.min(.05,Math.max(0,time-(g._xt||time)));g._xt=time;g._x=g._x==null||Math.abs(b.x-g._x)>1.2?b.x:g._x+(b.x-g._x)*(1-Math.exp(-18*dtx));g.root.position.x=g._x}else g.root.position.x=b.x;let turn=0;if(b.s==='punch'&&b.p==='butt'){const d0=PUNCH.butt,t0=b.t;turn=t0<d0.wu?smooth(t0/d0.wu):t0<d0.wu+d0.act+.12?1:1-smooth((t0-d0.wu-d0.act-.12)/(d0.end-d0.wu-d0.act-.12))}g.root.rotation.y=face+turn*PI;const ankleOn=b.s==='punch'&&b.p==='ankle';g._sc=lerp(g._sc||1,ankleOn?.72:1,.25);g.root.scale.setScalar(g._sc);
-  const moving=b.s==='walk'||!!b.mv;const bob=Math.sin(time*7+b.side)*.02;
+  const moving=b.s==='walk'||!!b.mv;const bnc=!winner&&!b.block&&(b.s==='idle'||b.s==='walk')&&!(b.stun>0);const bob=bnc?(Math.pow(Math.abs(Math.sin(time*4.2+b.side)),1.6)*.04-.02):Math.sin(time*7+b.side)*.008;g._bob=bnc?bob:0;g._pe=0;
   let lean=0,yaw=0,back=0,drop=0,crouch=.0;const gl=[GUARD[0].clone(),GUARD[1].clone()];
   if(b.block||(b.gb>0&&b.s!=='punch')){gl[0].set(.3,1.6,.09);gl[1].set(.27,1.58,-.09);crouch=.04;lean=.08}
   if(b.s==='punch'){const d=PUNCH[b.p];const t=b.t;const e=t<d.wu?smooth(t/d.wu)*.85:t<d.wu+d.act?1:1-smooth((t-d.wu-d.act)/(d.end-d.wu-d.act));
-    const an=d.anim;
+    const an=d.anim;g._pe=e;g._pp=b.p;
     if(an==='katana'){const w=smooth(Math.min(1,t/d.wu)),sw=t<d.wu?0:smooth(Math.min(1,(t-d.wu)/.12)),rec=t>d.wu+d.act+.12?smooth(Math.min(1,(t-d.wu-d.act-.12)/.3)):0;
       const x=lerp(lerp(.36,-.02,w),.62,sw),y=lerp(lerp(1.5,2.2,w),1.2,sw),z=lerp(lerp(.13,.05,w),.02,sw);gl[0].set(lerp(x,.36,rec),lerp(y,1.5,rec),lerp(z,.13,rec));gl[1].set(lerp(.24,x-.06,(1-rec)*.85),lerp(1.46,y-.04,(1-rec)*.85),lerp(-.13,-.05,(1-rec)*.85));lean=lerp(lerp(-.12*w,.28,sw),0,rec);yaw=lerp(lerp(-.25*w,.2,sw),0,rec)}
     else if(an==='pancake'){const w=smooth(Math.min(1,t/d.wu)),dr=t<d.wu?0:smooth(Math.min(1,(t-d.wu)/.14)),rec=t>d.wu+d.act+.15?smooth(Math.min(1,(t-d.wu-d.act-.15)/.3)):0;
@@ -995,8 +996,8 @@ function poseBoxer(g,b,time,winner){
       gl[0].copy(H).addScaledVector(dir,-.04);gl[1].copy(H).addScaledVector(dir,.06);if(g.club){g.club.position.copy(H).addScaledVector(dir,-.08);g.club.quaternion.setFromUnitVectors(UP,dir)}yaw=-th*.25;lean=.1}
     else if(an==='grab'){if(t<d.wu){const a1=smooth(t/d.wu);gl[0].set(lerp(.36,.85,a1),1.45,.12);gl[1].set(lerp(.24,.85,a1),1.45,-.12);lean=.2*a1}else{const a2=smooth((t-d.wu)/(d.end-d.wu)*1.4);gl[0].set(lerp(.85,.05,a2),lerp(1.45,2.2,a2),.14);gl[1].set(lerp(.85,.05,a2),lerp(1.45,2.2,a2),-.14);lean=lerp(.2,-.35,a2)}}
     else if(an==='throw'){const a1=smooth(t/d.wu);gl[1].set(lerp(-.25,.85,a1),lerp(1.95,1.65,a1),-.1);gl[0].set(lerp(.2,.7,a1),lerp(1.9,1.65,a1),.1);yaw=-.4*(1-a1)+.3*a1;lean=.15*a1-.1*(1-a1)}
-    else if(an==='jab'){gl[0].lerp(tmpA.set(.98,1.55,.04),e);yaw=.28*e;lean=.12*e}
-    else if(an==='hook'){const tgt=tmpA.set(.78,1.56,.02);gl[1].lerp(tgt,e);gl[1].z+=-.45*Math.sin(PI*e);gl[1].x-=.1*Math.sin(PI*e);yaw=-.6*e;lean=.1*e}
+    else if(an==='jab'){const an0=t<d.wu*.45?Math.sin(PI*t/(d.wu*.45)):0;gl[0].lerp(tmpA.set(.98,1.55,.04),e);gl[0].x-=.05*an0;gl[0].y-=.02*an0;yaw=.28*e-.08*an0;lean=.12*e-.03*an0}
+    else if(an==='hook'){const an0=t<d.wu*.5?Math.sin(PI*t/(d.wu*.5)):0;const tgt=tmpA.set(.78,1.56,.02);gl[1].lerp(tgt,e);gl[1].z+=-.45*Math.sin(PI*e)-.05*an0;gl[1].x-=.1*Math.sin(PI*e)+.04*an0;yaw=-.6*e+.18*an0;lean=.1*e;crouch=.05*an0}
     else{const a=1-e;tmpB.set(.42,.98,-.05);gl[1].set(GUARD[1].x*a*a+tmpB.x*2*a*e+.72*e*e,GUARD[1].y*a*a+tmpB.y*2*a*e+1.72*e*e,GUARD[1].z*a*a+tmpB.z*2*a*e+.0*e*e);yaw=-.35*e;lean=.05*e;crouch=.1*Math.sin(PI*Math.min(1,e*1.2))}}
   if(b.s==='dodge'){const k=Math.sin(PI*clamp(b.t/DODGE_T,0,1));back=-.0;lean=-.5*k;crouch=.16*k;yaw=.35*k;gl[0].set(.3,1.55,.2);gl[1].set(.26,1.5,-.2)}
   if(b.s==='hit'){const k=1-clamp(b.t/.3,0,1);back=.28*k;gl[0].x-=.08*k;gl[1].x-=.08*k}
@@ -1062,8 +1063,8 @@ function poseBoxer(g,b,time,winner){
       S.lean+=(lean-S.lean)*k;lean=S.lean;S.yaw+=(yaw-S.yaw)*k;yaw=S.yaw;S.crouch+=(crouch-S.crouch)*k;crouch=S.crouch;S.jump+=(jump-S.jump)*Math.min(1,k*1.6);jump=S.jump}}
   g.root.rotation.z=0;g.root.position.y=jump;
   const worm=winner&&cel==='worm';if(g.head.material.rotation&&!worm){g.head.material.rotation=0;if(g._hsw){g.head.scale.set(g._hsw[0],g._hsw[1],1);g._hsw=null}}
-  const hp=((b.s==='punch'&&(b.p==='butt'||b.p==='belly'))||(winner&&CEL[b.skin]==='wiggle'))?(g.hips.userData.push||0):0;g.hips.position.set(hp,.95-crouch+bob*.5-drop*.6,0);
-  g.torso.position.set(-back*.15,1.05-crouch+bob-drop*.6,0);g.torso.rotation.set(0,yaw,-lean+back);
+  const hp=((b.s==='punch'&&(b.p==='butt'||b.p==='belly'))||(winner&&CEL[b.skin]==='wiggle'))?(g.hips.userData.push||0):0;g.hips.position.set(hp+lean*.1,.95-crouch+bob*.5-drop*.6,0);g.hips.rotation.y=downish?0:yaw*.5;
+  g.torso.position.set(-back*.15+lean*.05,1.05-crouch+bob-drop*.6,0);g.torso.rotation.set(0,yaw,-lean+back);
   if(downish||b.s==='slam'){g.root.position.y=Math.max(0,g.root.position.y);g.torso.rotation.z=back;g.hips.rotation.z=back*.6}else g.hips.rotation.z=0;
   if(worm){const p=time*4.2,fwd=b.side<0?1:-1;g.root.rotation.z=-PI/2;g.root.position.y=.3+.09*Math.max(0,Math.sin(p));g.root.position.x=b.x-fwd*.95;
     g.hips.rotation.z=.32*Math.sin(p);g.torso.rotation.z=.3*Math.sin(p-1.3);g.torso.rotation.y=0;if(!g._hsw){g._hsw=[g.head.scale.x,g.head.scale.y];g.head.scale.set(g._hsw[1],g._hsw[0],1)}g.head.material.rotation=(b.side<0?-1:1)*PI/2}
@@ -1079,7 +1080,9 @@ function poseBoxer(g,b,time,winner){
   if(SET.fx){if(!g.trail){g.trail=[0,1].map(()=>[0,1,2].map(j=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0,color:0xffe6c0}));sp.scale.setScalar(.22-j*.04);g.root.add(sp);return sp}));g._tp=[[],[]]}
     const act=b.s==='punch'&&PUNCH[b.p]&&!PUNCH[b.p].thr&&b.t>=PUNCH[b.p].wu*.5&&b.t<=PUNCH[b.p].wu+PUNCH[b.p].act+.06;for(let i=0;i<2;i++){const h=g._tp[i];h.unshift(gl[i].clone());h.length=Math.min(h.length,7);g.trail[i].forEach((sp,j)=>{const q=h[Math.min(h.length-1,j*2+1)];sp.position.copy(q);sp.material.opacity=act?(.32-j*.09):Math.max(0,sp.material.opacity-.08)})}}
   const pwGlow=b.s==='punch'&&PUNCH[b.p]&&PUNCH[b.p].pw&&!PUNCH[b.p].thr;g.gl.forEach(x=>x.scale.setScalar(pwGlow?1.45:1));
-  for(let i=0;i<2;i++){const sh=toRoot(g.torso.localToWorld(tmpA.copy(SH[i]))).clone();const hand=gl[i];const el=ik(sh,hand,.3,.31,armPole,new THREE.Vector3());
+  for(let i=0;i<2;i++){const ext=downish?0:clamp((gl[i].x-.5)/.45,0,1);const shl=tmpA.copy(SH[i]);shl.x+=.075*ext;shl.y+=.018*ext;shl.z*=1-.12*ext;const sh=toRoot(g.torso.localToWorld(shl)).clone();const hand=gl[i];
+    let pole=armPole;if(!winner&&b.s==='punch'&&b.p==='hook'&&i===1){const k=clamp(Math.abs(gl[1].z+.13)/.35,0,1);pole=tmpC.set(-.15,lerp(-1,.55,k),-1).normalize()}else if(!winner&&b.s==='punch'&&b.p==='upper'&&i===1)pole=tmpC.set(-.7,-.7,-.15).normalize();else if(!downish)pole=tmpC.set(-.35,-1,i?-.18:.18).normalize();
+    const el=ik(sh,hand,.3,.31,pole,new THREE.Vector3());if(g.elb)g.elb[i].position.copy(el);
     bone(g.ua[i],el,sh);bone(g.fa[i],hand,el);g.gl[i].position.copy(hand);_t.subVectors(hand,el).normalize();g.gl[i].quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),_t)}
   {const lk=!winner&&b.s==='punch'&&b.p==='lick'&&b.t>=PUNCH.lick.wu;if(lk&&!g.tongue){g.tongue=makeTongue();g.torso.add(g.tongue)}if(g.tongue){g.tongue.visible=lk;if(lk){const d=PUNCH.lick,iv=(d.end-d.wu-.2)/d.multi,ph=((b.t-d.wu)/iv)%1,L=Math.max(.02,Math.sin(Math.min(1,ph*1.15)*PI))*.62;
       g.tongue.position.set(g.head.position.x+.04,g.head.position.y-g.head.scale.y*.33,0);g.tongue.userData.body.scale.y=L;g.tongue.userData.body.position.x=L/2;g.tongue.userData.tip.position.x=L;g.tongue.rotation.z=-.15+.1*Math.sin(b.t*25)}}}
@@ -1094,11 +1097,14 @@ function poseBoxer(g,b,time,winner){
     if(g.pball.visible){g.paddle.updateMatrixWorld(true);const c=g.paddle.userData.bl.localToWorld(tmpA.set(.13,0,0));g.root.worldToLocal(c);const P=.62,u=(time%P)/P;g.pball.position.set(c.x,c.y+.07+4*u*(1-u)*.62,c.z);g.pball.rotation.set(time*5,time*3,0)}}
   if(g.sparks)g.sparks.forEach(sp=>{const v=Math.pow(Math.max(0,Math.sin(time*sp.userData.sp+sp.userData.ph)),10);sp.scale.setScalar(.03+v*.16);sp.material.rotation=time*1.5+sp.userData.ph});
   const wp=time*11,step=moving?Math.sin(wp)*.1:0,lift=moving?.05:0;
-  const feet=[new THREE.Vector3(.27+step,.06+Math.max(0,Math.cos(wp))*lift,.13),new THREE.Vector3(-.27-step,.06+Math.max(0,-Math.cos(wp))*lift,-.13)];
+  const feet=[new THREE.Vector3(.27+step,.06+Math.max(0,Math.cos(wp))*lift,.16),new THREE.Vector3(-.27-step,.06+Math.max(0,-Math.cos(wp))*lift,-.15)];
+  if(!winner){const pe=g._pe||0;if(g._pp==='jab'&&pe>0)feet[0].x+=.07*pe;if((g._pp==='hook'||g._pp==='upper')&&pe>0){feet[1].z+=.03*pe}if(b.s==='hit'){const k=1-clamp(b.t/.3,0,1);feet[1].x-=.13*Math.sin(PI*Math.min(1,b.t/.3))+.0*k}}
   if(winner&&CEL[b.skin]==='worm'){const p=time*4.2,up=Math.max(0,Math.sin(p+1.2));feet[0].set(-.04-.16*up,.06,.12);feet[1].set(-.04-.16*up,.06,-.12)}
   if(g._run&&winner){const r=Math.sin(time*14);feet[0].set(.05+.32*r,.06+Math.max(0,-Math.cos(time*14))*.16,.12);feet[1].set(.05-.32*r,.06+Math.max(0,Math.cos(time*14))*.16,-.12)}
   if(downish){feet[0].set(.5,.06,.15);feet[1].set(.45,.06,-.15)}
-  for(let i=0;i<2;i++){const hp=toRoot(g.hips.localToWorld(tmpA.copy(HIPJ[i]))).clone();const f=feet[i];const kn=ik(hp,f,.46,.45,legPole,new THREE.Vector3());bone(g.th[i],kn,hp);bone(g.sh[i],f,kn);g.shoe[i].position.copy(f);g.shoe[i].rotation.y=i?-.2:.15}
+  for(let i=0;i<2;i++){const hp=toRoot(g.hips.localToWorld(tmpA.copy(HIPJ[i]))).clone();const f=feet[i];const kn=ik(hp,f,.46,.45,legPole,new THREE.Vector3());bone(g.th[i],kn,hp);bone(g.sh[i],f,kn);if(g.kne)g.kne[i].position.copy(kn);g.shoe[i].position.copy(f);
+    const piv=!winner&&!downish&&i===1&&(g._pp==='hook'||g._pp==='upper')?(g._pe||0):0;g.shoe[i].rotation.y=(i?-.25:.18)+(i?-.9*piv:0);
+    const heel=!downish&&!winner?Math.max(i===1?.32*piv:0,g._bob>0?g._bob*4:0,i===1&&g._pp==='jab'?.12*(g._pe||0):0):0;g.shoe[i].rotation.z=-heel}
 }
 
 /* ============ THROWN ITEMS ============ */
